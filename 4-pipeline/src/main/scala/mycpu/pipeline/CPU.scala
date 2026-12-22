@@ -396,7 +396,10 @@ class CPU(
   // MEM, never earlier; an instruction that traps neither commits nor goes on to WB. MEM can take
   // the next instruction when it is empty or its instruction leaves in this cycle, also by a trap
   // (handout §T4.4).
-  ?
+  completes   := mem.valid && !take_interrupt && memory.io.done && !(mm.sys.wfi && !wake)
+  trap        := take_interrupt || (completes && exception.valid)
+  commit      := completes && !exception.valid
+  mem_free    := !mem.valid || completes || take_interrupt
   mret_commit := commit && mm.sys.mret
 
   csr.io.trap.interrupt := take_interrupt
