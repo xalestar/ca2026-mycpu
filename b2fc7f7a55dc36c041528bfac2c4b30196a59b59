@@ -1,0 +1,57 @@
+{
+ "schema": 2,
+ "student": "P76154058",
+ "email": "alex.lin.programmer@gmail.com",
+ "head": "b2fc7f7a55dc36c041528bfac2c4b30196a59b59",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "bc11e043cd957ab1e8a510361a4740d37c8ba58af263a22f18542efb47af0d87",
+ "questions": [
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 446,
+   "exercise": null,
+   "quote": "    addi    t4, t4, %lo(mul_m)",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "It reads t4 and writes t4. %lo(mul_m) is an immediate, not a register, and the\ninstruction does not access memory. The lui put the upper 20 bits of mul_m's\naddress in t4, and this addi adds the low 12 bits, so t4 then holds the full\naddress of mul_m.\nt4 is a caller-saved temporary, so quiz_mul16 may overwrite it without saving\nit, and a caller that still needs the old value must save it itself. The routine\nmust leave s0-s11 and sp unchanged for its caller. a0 and a1 still hold the\narguments a and b here, so this instruction must not overwrite them."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 151,
+   "exercise": "1.9",
+   "quote": "    stage_cause(1) := MuxCase(",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "MuxCase is a priority mux: it returns the value of the first true condition, or\nthe default if none is true. The default has to be Running, because an ordinary\nlegal instruction makes all three conditions false and must not halt the CPU.\nMux1H would be the wrong operator: it needs exactly one select to be true, and\nhere usually none is, so its result would be undefined.\nThe first condition has to be !d.legal, not d.legal. Without the negation every\nlegal instruction would halt as Illegal, and an illegal one would keep running.\nThe order of the three does not change the result today, because ecall and ebreak\nare set for legal words only, so at most one condition is true. Illegal first is\nstill the safe order: if the decoder ever set ecall for an illegal word, the\ncause would still be Illegal.\nThe order between stages does matter. This is stage 1 (decode), so a fetch fault\nin stage 0 wins over it. If decode won, a failed fetch could be reported as\nIllegal instead of BadAddress, and co-simulation would see a different cause from\nthe golden model."
+  }
+ ],
+ "answered_at": "2026-12-22T23:05:40+0800"
+}
